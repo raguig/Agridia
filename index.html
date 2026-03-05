@@ -1,0 +1,911 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agridia | L'IA qui comprend votre ferme</title>
+  <meta name="description" content="Agridia est l'IA agricole offline-first en Darija, conçue pour les agriculteurs marocains et africains." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-primary: #079444;
+      --black: #0D0D0D;
+      --white: #FFFFFF;
+      --gray-light: #F4F4F4;
+      --gray-mid: #8A8A8A;
+      --gray-dark: #2C2C2C;
+
+      --max: 1240px;
+      --pad-x: clamp(20px, 4vw, 48px);
+      --pad-y: clamp(72px, 10vw, 140px);
+      --ease: cubic-bezier(.22,.61,.36,1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--black);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-family: Syne, Inter, sans-serif; font-weight: 700; line-height: 0.96; letter-spacing: -0.02em; }
+    p { line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { width: min(100% - (var(--pad-x) * 2), var(--max)); margin-inline: auto; }
+    .section { padding: var(--pad-y) 0; position: relative; }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .transition-line {
+      text-align: center;
+      color: var(--gray-mid);
+      font-style: italic;
+      font-size: 14px;
+      padding: 28px 0;
+      background: var(--white);
+    }
+
+    .grain { position: relative; isolation: isolate; }
+    .grain::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+    .grain > * { position: relative; z-index: 1; }
+
+    .organic-a { border-radius: 24px 0 0 0; }
+    .organic-b { border-radius: 0 0 0 24px; }
+
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 1000;
+      transition: .25s ease;
+    }
+    .nav.scrolled {
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gray-light);
+    }
+    .nav-wrap {
+      height: 76px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: Syne, sans-serif;
+      font-size: 18px;
+      letter-spacing: .05em;
+    }
+    .brand svg { width: 22px; height: 22px; color: var(--green-primary); }
+
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute; left: 0; bottom: -6px;
+      width: 100%; height: 1px; background: var(--green-primary);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .22s var(--ease);
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--green-primary);
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: color .2s var(--ease), border-color .2s var(--ease);
+      color: var(--black);
+    }
+    .btn span { position: relative; z-index: 2; }
+    .btn::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: var(--green-primary);
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path .28s var(--ease);
+      z-index: 1;
+    }
+    .btn:hover { color: var(--white); }
+    .btn:hover::before { clip-path: inset(0 0 0 0); }
+
+    .menu-btn { display: none; background: transparent; border: 0; width: 40px; height: 40px; }
+    .menu-btn svg { width: 24px; height: 24px; }
+    .mobile-menu {
+      position: fixed; inset: 0; background: var(--black); color: var(--white);
+      display: none; z-index: 999;
+    }
+    .mobile-menu.open { display: grid; place-items: center; }
+    .mobile-menu nav { display: grid; gap: 22px; text-align: center; }
+    .mobile-menu a { font-family: Syne, sans-serif; font-size: 32px; }
+
+    .hero {
+      min-height: 100vh;
+      padding-top: 110px;
+      background: var(--white);
+      overflow: hidden;
+      position: relative;
+    }
+    .field-lines {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0 23.5px, rgba(13,13,13,.06) 23.5px 24px);
+      animation: linesMove 60s linear infinite;
+    }
+    @keyframes linesMove { to { transform: translateY(-24px); } }
+
+    .hero-grid {
+      min-height: calc(100vh - 110px);
+      display: grid;
+      grid-template-columns: 55% 45%;
+      align-items: center;
+      gap: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-title {
+      font-size: clamp(48px, 7.2vw, 96px);
+      max-width: 10ch;
+      margin-bottom: 20px;
+    }
+    .hero-title .accent { color: var(--green-primary); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 18px);
+      color: var(--gray-dark);
+      max-width: 48ch;
+    }
+    .hero-ctas { margin-top: 42px; display: flex; gap: 18px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--green-primary);
+      color: var(--white);
+      border-color: var(--green-primary);
+    }
+    .btn-primary::before { background: var(--black); }
+    .link-underline {
+      display: inline-flex; align-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      position: relative;
+    }
+    .link-underline::after {
+      content: "";
+      position: absolute; left: 0; bottom: -4px;
+      width: 100%; height: 1px; background: var(--gray-dark);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .2s var(--ease);
+    }
+    .link-underline:hover::after { transform: scaleX(1); }
+
+    .hero-stats {
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gray-mid);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .hero-stats span.sep { width: 1px; height: 14px; background: #d7d7d7; }
+
+    .mock-wrap {
+      justify-self: end;
+      width: min(430px, 100%);
+      transform: rotate(2deg);
+      will-change: transform;
+    }
+    .mock {
+      background: linear-gradient(180deg, #fefefe, #f4f4f4);
+      border: 1px solid #ececec;
+      padding: 18px;
+      min-height: 580px;
+      box-shadow: 0 22px 40px rgba(0,0,0,.14);
+      border-radius: 0 0 0 24px;
+    }
+    .mock-top { font-size: 12px; color: var(--gray-mid); margin-bottom: 12px; }
+    .mock-title { font-family: Syne; font-size: 24px; margin-bottom: 14px; }
+    .mock-ui {
+      border: 1px solid #e7e7e7;
+      border-radius: 0 0 0 18px;
+      padding: 14px;
+      background: var(--white);
+    }
+    .mock-ui .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .tile {
+      height: 74px;
+      border: 1px solid #ececec;
+      display: grid; place-items: center;
+      border-radius: 18px 0 0 0;
+      background: #fcfcfc;
+    }
+    .tile svg { width: 26px; height: 26px; color: var(--green-primary); }
+
+    .ticker {
+      height: 44px;
+      background: var(--green-primary);
+      color: var(--white);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      animation: ticker 28s linear infinite;
+      padding-left: 100%;
+    }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+
+    .problem { background: var(--gray-light); }
+    .problem-stack { margin-top: 12px; }
+    .problem-statement {
+      position: relative;
+      padding-left: 80px;
+      margin-bottom: 64px;
+    }
+    .problem-number {
+      position: absolute;
+      left: 0;
+      top: -12px;
+      font-size: 120px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: #E8E8E8;
+      line-height: 1;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    .problem-text {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(32px, 4.1vw, 52px);
+      max-width: 20ch;
+    }
+    .problem-quote {
+      margin-top: 36px;
+      font-family: Syne, Inter, sans-serif;
+      font-style: italic;
+      color: var(--green-primary);
+      font-size: clamp(20px, 2.4vw, 24px);
+      text-align: center;
+    }
+
+    .solution { background: var(--black); color: var(--white); }
+    .solution h2 { font-size: clamp(40px, 6vw, 64px); max-width: 10ch; }
+    .features {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .feature {
+      border-left: 2px solid var(--green-primary);
+      padding: 14px 0 14px 20px;
+      transition: .2s ease;
+      border-radius: 24px 0 0 0;
+    }
+    .feature:hover {
+      transform: translateY(-3px);
+      border-left-color: #0bbf59;
+      background: rgba(255,255,255,.04);
+    }
+    .feature svg { width: 20px; height: 20px; color: var(--green-primary); margin-bottom: 8px; }
+    .feature h3 { font-size: 20px; margin-bottom: 6px; }
+    .feature p { color: var(--gray-mid); font-size: 15px; }
+
+    .dual { background: var(--white); }
+    .dual h2 { font-size: clamp(38px, 5.2vw, 56px); max-width: 11ch; }
+    .dual .sub { color: var(--gray-mid); font-size: 18px; margin-top: 12px; }
+    .dual-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .dual-divider { background: #dfdfdf; min-height: 390px; }
+    .screen {
+      transition: transform .3s var(--ease);
+      will-change: transform;
+    }
+    .screen.left { transform: rotate(-3deg); }
+    .screen.right { transform: rotate(3deg); }
+    .screen:hover { transform: rotate(0deg) scale(1.02); }
+    .screen-shot {
+      min-height: 390px;
+      border: 1px solid #ececec;
+      background: var(--gray-light);
+      box-shadow: 0 16px 28px rgba(0,0,0,.1);
+      border-radius: 0 0 0 24px;
+    }
+    .screen-label {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gray-mid);
+    }
+
+    .market { background: var(--gray-light); }
+    .market h2 { font-size: clamp(36px, 5vw, 52px); max-width: 14ch; }
+    .market-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .market-item .num { font-family: Syne; font-size: clamp(44px, 5.8vw, 80px); line-height: 1; }
+    .market-item .line { width: 72px; height: 2px; background: var(--green-primary); margin: 8px 0 10px; }
+    .market-item .lbl { font-size: 13px; color: var(--gray-mid); }
+    .market-quote {
+      text-align: center;
+      color: var(--gray-mid);
+      font-style: italic;
+      margin-top: 24px;
+    }
+
+    .benchmark { background: var(--black); color: var(--white); }
+    .benchmark h2 { font-size: clamp(34px, 4.8vw, 52px); max-width: 12ch; }
+    .bench-table {
+      margin-top: 26px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .bench-table th, .bench-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      text-align: left;
+      color: #dadada;
+    }
+    .bench-table th { color: var(--gray-mid); font-weight: 600; }
+    .bench-table th.ag { color: var(--green-primary); }
+    .icon-check, .icon-dash { width: 14px; height: 14px; vertical-align: middle; }
+    .icon-check { color: var(--green-primary); }
+    .icon-dash { color: var(--gray-mid); }
+    .bench-mobile { display: none; margin-top: 22px; }
+    .bench-mobile li { list-style: none; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+
+    .pricing { background: var(--white); }
+    .pricing h2 { font-size: clamp(34px, 5vw, 52px); max-width: 13ch; }
+    .pricing .sub { margin-top: 8px; color: var(--gray-mid); font-style: italic; }
+    .pricing-cols {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-left: 1px solid #ececec;
+      border-right: 1px solid #ececec;
+    }
+    .pcol {
+      padding: 18px 14px 20px;
+      border-right: 1px solid #ececec;
+      min-height: 430px;
+      display: flex; flex-direction: column;
+    }
+    .pcol:last-child { border-right: 0; }
+    .pcol.fellah { border-top: 3px solid var(--green-primary); }
+    .pcol h3 { font-size: 20px; margin-bottom: 4px; }
+    .pcol .target { color: var(--gray-mid); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .pcol .price { font-family: Syne; font-size: 36px; margin: 12px 0; }
+    .pcol ul { padding-left: 16px; display: grid; gap: 6px; font-size: 14px; color: var(--gray-dark); }
+    .pcol .link-underline { margin-top: auto; font-size: 14px; width: fit-content; }
+
+    .team { background: var(--gray-light); }
+    .team h2 { font-size: clamp(34px, 5vw, 52px); max-width: 13ch; }
+    .team-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .member { padding: 12px; }
+    .avatar {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(180deg, #cecece, #979797);
+      filter: grayscale(100%);
+      transition: filter .4s var(--ease);
+      margin-bottom: 10px;
+    }
+    .member:hover .avatar { filter: grayscale(0%); }
+    .member h3 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
+    .role { font-size: 12px; color: var(--gray-mid); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+    .school { font-size: 13px; color: var(--gray-mid); margin: 4px 0; }
+    .note { font-size: 13px; color: #606060; font-style: italic; }
+
+    .waitlist {
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+    .waitbox { text-align: center; width: min(760px, 100%); }
+    .waitbox h2 { font-size: clamp(42px, 7vw, 72px); }
+    .waitbox p { margin-top: 12px; color: var(--gray-mid); font-size: 18px; }
+    .wait-form {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .wait-form input {
+      width: min(380px, 100%);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--gray-mid);
+      color: var(--white);
+      font-size: 18px;
+      padding: 10px 4px;
+      outline: none;
+    }
+    .wait-form input::placeholder { color: var(--gray-mid); }
+    .join-text {
+      border: 0; background: transparent; color: var(--white);
+      font-size: 18px; font-weight: 600; cursor: pointer; position: relative;
+      padding-bottom: 4px;
+    }
+    .join-text::after {
+      content: "";
+      position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--white);
+      transform: scaleX(0); transform-origin: left; transition: transform .2s var(--ease);
+    }
+    .join-text:hover { color: var(--green-primary); }
+    .join-text:hover::after { transform: scaleX(1); }
+    .wait-msg { margin-top: 12px; color: var(--gray-mid); font-size: 13px; }
+
+    footer {
+      background: var(--black);
+      color: var(--gray-mid);
+      border-top: 1px solid var(--green-primary);
+    }
+    .foot-top, .foot-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .foot-top { padding: 22px 0; }
+    .foot-nav { justify-self: center; display: flex; gap: 14px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .made { justify-self: end; font-size: 13px; }
+    .foot-bottom {
+      padding: 12px 0 18px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      grid-template-columns: 1fr auto;
+    }
+    .socials { display: flex; gap: 12px; }
+    .socials a svg { width: 17px; height: 17px; color: var(--gray-mid); transition: color .2s var(--ease); }
+    .socials a:hover svg { color: var(--green-primary); }
+    .coords { text-align: center; font-size: 11px; padding-bottom: 14px; color: #6d6d6d; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease-out, transform .7s ease-out; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .timeline-line {
+      position: absolute;
+      left: 18px;
+      top: 142px;
+      width: 2px;
+      height: 0;
+      background: var(--green-primary);
+      transition: height 1s var(--ease);
+    }
+    .timeline-line.in { height: 220px; }
+
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+      pointer-events: none; z-index: 1500;
+      opacity: 0;
+    }
+    .cursor-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--white);
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(13,13,13,.3);
+    }
+    body.cursor-ready .cursor-dot, body.cursor-ready .cursor-ring { opacity: 1; }
+    body.cursor-active .cursor-dot { background: var(--green-primary); mix-blend-mode: normal; }
+
+    @media (max-width: 1279px) {
+      .pricing-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pcol { min-height: auto; border-bottom: 1px solid #ececec; }
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767px) {
+      .nav-wrap { grid-template-columns: 1fr auto; }
+      .nav-links, .nav .btn { display: none; }
+      .menu-btn { display: inline-grid; place-items: center; }
+
+      .hero-grid { grid-template-columns: 1fr; align-items: start; }
+      .mock-wrap { justify-self: start; transform: rotate(1deg); width: 100%; }
+      .mock { min-height: 420px; }
+
+      .features { grid-template-columns: 1fr; }
+      .dual-grid { grid-template-columns: 1fr; }
+      .dual-divider { display: none; }
+
+      .market-grid { grid-template-columns: 1fr; }
+      .bench-table { display: none; }
+      .bench-mobile { display: block; }
+
+      .pricing-cols { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+
+      .problem-statement {
+        padding-left: 58px;
+        margin-bottom: 28px;
+      }
+      .problem-number {
+        top: -4px;
+        font-size: clamp(56px, 20vw, 88px);
+        line-height: .9;
+      }
+      .problem-text {
+        font-size: clamp(25px, 8vw, 34px);
+        max-width: 100%;
+      }
+
+      .foot-top { grid-template-columns: 1fr; text-align: center; }
+      .made { justify-self: center; }
+      .foot-bottom { grid-template-columns: 1fr; text-align: center; }
+      .socials { justify-content: center; }
+
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-wrap">
+      <a href="#top" class="brand">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 4c-5 1-9 5-10 10-1 3 1 6 4 6 5-1 9-5 10-10 1-3-1-6-4-6Z" stroke="currentColor" stroke-width="1.7"/><path d="M7 16c3-1 5-3 7-6" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>AGRIDIA</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#solution">Solution</a>
+        <a href="#impact">Impact</a>
+        <a href="#pricing">Tarifs</a>
+        <a href="#team">Équipe</a>
+      </nav>
+      <a href="#waitlist" class="btn"><span>Rejoindre la liste d'attente</span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <nav>
+      <a href="#solution">Solution</a>
+      <a href="#impact">Impact</a>
+      <a href="#pricing">Tarifs</a>
+      <a href="#team">Équipe</a>
+      <a href="#waitlist">Rejoindre la liste d'attente</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <section class="hero section">
+      <div class="field-lines"></div>
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="eyebrow">AGRITECH · MAROC · OFFLINE-FIRST</div>
+          <h1 class="hero-title">L'IA qui<br><span class="accent">comprend votre ferme.</span></h1>
+          <p class="hero-sub">En Darija. Sans internet. Pour chaque agriculteur — qu'il sache lire ou non.</p>
+          <div class="hero-ctas">
+            <a href="#waitlist" class="btn btn-primary"><span>Rejoindre la liste d'attente</span></a>
+            <a href="#solution" class="link-underline">Découvrir la solution</a>
+          </div>
+          <div class="hero-stats">
+            <span>1,5M exploitations</span><span class="sep"></span><span>70% petite taille</span><span class="sep"></span><span>14% du PIB</span>
+          </div>
+        </div>
+        <div class="mock-wrap reveal" id="heroMock">
+          <div class="mock organic-b">
+            <div class="mock-top">Offline · Darija · Voice-first</div>
+            <h3 class="mock-title">Mode vocal</h3>
+            <div class="mock-ui organic-a">
+              <p style="color:#8A8A8A;font-size:13px;">Tap and speak</p>
+              <div class="row">
+                <div class="tile"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.8"/></svg></div>
+                <div class="tile"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/><path d="m20 15-4-4-5 5" stroke="currentColor" stroke-width="1.8"/></svg></div>
+                <div class="tile"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10M7 9h10M7 13h7M5 3h14a2 2 0 0 1 2 2v14l-3-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker">
+      <div class="ticker-track">OFFLINE-FIRST · DARIJA · 1,5M AGRICULTEURS · MAROC D'ABORD · AFRIQUE ENSUITE · DIAGNOSTIC IA · GESTION DE FERME · DONNÉES SÉCURISÉES · SANS INTERNET · OFFLINE-FIRST · DARIJA · 1,5M AGRICULTEURS · MAROC D'ABORD · AFRIQUE ENSUITE ·</div>
+    </div>
+
+    <section class="section problem">
+      <div class="container">
+        <div class="eyebrow reveal">01 · PROBLÈME</div>
+        <div class="problem-stack">
+          <div class="problem-statement reveal"><div class="">01</div><h2 class="problem-text">Les agriculteurs peinent à gérer leurs ressources — eau, budget, pesticides — et à détecter les maladies.</h2></div>
+          <div class="problem-statement reveal"><div class="">02</div><h2 class="problem-text">Les solutions existantes excluent les petits agriculteurs et les non-lettrés.</h2></div>
+          <div class="problem-statement reveal"><div class="">03</div><h2 class="problem-text">Aucune ne parle Darija.</h2></div>
+        </div>
+        <p class="problem-quote reveal">"La majorité des agriculteurs marocains n'existe pas pour les solutions actuelles."</p>
+      </div>
+    </section>
+
+    <div class="transition-line">— votre récolte, notre mission —</div>
+
+    <section class="section solution grain" id="solution">
+      <div class="container">
+        <div class="eyebrow reveal">02 · SOLUTION</div>
+        <h2 class="reveal">Agridia.<br>Le cerveau IA<br>de votre ferme.</h2>
+        <div class="features">
+          <article class="feature reveal"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.8"/></svg><h3>Chatbot IA en Darija</h3><p>Entraîné sur les données agricoles marocaines. Répond par la voix. Fonctionne sans connexion.</p></article>
+          <article class="feature reveal"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="2" stroke="currentColor" stroke-width="1.8"/><path d="m20 15-4-4-5 5" stroke="currentColor" stroke-width="1.8"/></svg><h3>Diagnostic des cultures</h3><p>Photographiez une plante malade. Résultat en moins de 3 secondes. Traitement recommandé instantanément.</p></article>
+          <article class="feature reveal"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6 6 11a6 6 0 1 1-12 0c0-5 6-11 6-11Z" stroke="currentColor" stroke-width="1.8"/></svg><h3>Optimisation des ressources</h3><p>Irrigation, pesticides, budget. Moins de gaspillage. Plus de rendement. Décisions basées sur la donnée.</p></article>
+          <article class="feature reveal"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18V6m5 12V10m5 8V8m5 10V4" stroke="currentColor" stroke-width="1.8"/></svg><h3>Gestion de ferme</h3><p>Parcelles, équipes, dépenses, récoltes. Simple pour un solo-farmer. Avancé pour une grande exploitation.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <div class="transition-line">— du terrain à la décision —</div>
+
+    <section class="section dual">
+      <div class="container">
+        <div class="eyebrow reveal">03 · INTERFACE</div>
+        <h2 class="reveal">Conçu pour<br>chaque agriculteur.</h2>
+        <p class="sub reveal">Que vous sachiez lire ou non — Agridia fonctionne pour vous.</p>
+        <div class="dual-grid">
+          <div class="screen left reveal"><div class="screen-shot organic-b"></div><div class="screen-label">MODE VOCAL · ZÉRO LECTURE REQUISE</div></div>
+          <div class="dual-divider"></div>
+          <div class="screen right reveal"><div class="screen-shot organic-a"></div><div class="screen-label">MODE INTELLIGENT · TABLEAU DE BORD COMPLET</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="transition-line">— croissance locale, ambition continentale —</div>
+
+    <section class="section market">
+      <div class="container">
+        <div class="eyebrow reveal">04 · MARCHÉ</div>
+        <h2 class="reveal">Un marché immense. Encore inexploité.</h2>
+        <div class="market-grid">
+          <div class="market-item reveal"><div class="num counter" data-value="6.2" data-prefix="$" data-suffix="Mds">0</div><div class="line"></div><div class="lbl">Maroc · Agriculture</div></div>
+          <div class="market-item reveal"><div class="num counter" data-value="474" data-prefix="$" data-suffix="Mds">0</div><div class="line"></div><div class="lbl">Afrique · AgriTech</div></div>
+          <div class="market-item reveal"><div class="num counter" data-value="4.49" data-prefix="$" data-suffix="T">0</div><div class="line"></div><div class="lbl">Monde · Global Agriculture</div></div>
+        </div>
+        <p class="market-quote reveal">Nous commençons au Maroc. Nous visons le continent.</p>
+      </div>
+    </section>
+
+    <section class="section benchmark grain" id="impact">
+      <div class="container">
+        <div class="eyebrow reveal">05 · POSITIONNEMENT</div>
+        <h2 class="reveal">Ce que personne d'autre ne fait.</h2>
+        <table class="bench-table reveal">
+          <thead>
+            <tr><th></th><th class="ag">Agridia</th><th>DeepLeaf</th><th>AgriEdge</th><th>OneSoil</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Hors ligne</td><td><svg class="icon-check" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td></tr>
+            <tr><td>Darija profond</td><td><svg class="icon-check" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td></tr>
+            <tr><td>Sans lecture</td><td><svg class="icon-check" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td></tr>
+            <tr><td>Gestion de ferme</td><td><svg class="icon-check" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td></tr>
+            <tr><td>Agriculteur paie sa propre data</td><td><svg class="icon-check" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td><td><svg class="icon-dash" viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg></td></tr>
+          </tbody>
+        </table>
+        <ul class="bench-mobile reveal">
+          <li>Offline natif, Darija natif, usage sans lecture.</li>
+          <li>Gestion de ferme intégrée pour solo et grandes exploitations.</li>
+          <li>Modèle économique orienté valeur terrain, pas dépendance cloud.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="transition-line">— valeur claire, prix lisibles —</div>
+
+    <section class="section pricing" id="pricing">
+      <div class="container">
+        <div class="eyebrow reveal">06 · TARIFICATION</div>
+        <h2 class="reveal">Simple. Juste. Adapté à chaque ferme.</h2>
+        <p class="sub reveal">Commencez gratuitement. Évoluez quand Agridia vous prouve sa valeur.</p>
+        <div class="pricing-cols">
+          <article class="pcol reveal"><h3>Gratuit</h3><div class="target">Solo &lt; 5 ha</div><div class="price">0 DH</div><ul><li>Chatbot basique</li><li>5 diagnostics</li><li>Voice mode</li><li>Logging manuel</li></ul><a href="#waitlist" class="link-underline">Rejoindre la liste d'attente</a></article>
+          <article class="pcol fellah reveal"><h3>Fellah+</h3><div class="target">Solo &lt; 5 ha</div><div class="price">49 DH/mois</div><ul><li>Tout Gratuit</li><li>Chat illimité</li><li>FMS simple</li><li>Diagnostics illimités</li></ul><a href="#waitlist" class="link-underline">Rejoindre la liste d'attente</a></article>
+          <article class="pcol reveal"><h3>Starter</h3><div class="target">5-20 ha</div><div class="price">149 DH/mois</div><ul><li>Tout Fellah+</li><li>FMS avancé</li><li>Rapport ONCA</li><li>2 utilisateurs</li></ul><a href="#waitlist" class="link-underline">Rejoindre la liste d'attente</a></article>
+          <article class="pcol reveal"><h3>Pro</h3><div class="target">20-50 ha</div><div class="price">399 DH/mois</div><ul><li>Tout Starter</li><li>Multi-utilisateurs</li><li>RL irrigation</li><li>Data market</li></ul><a href="#waitlist" class="link-underline">Rejoindre la liste d'attente</a></article>
+          <article class="pcol reveal"><h3>Business</h3><div class="target">50+ ha</div><div class="price">999 DH/mois</div><ul><li>Tout Pro</li><li>Support prioritaire</li><li>API</li><li>Analytics complet</li></ul><a href="#waitlist" class="link-underline">Rejoindre la liste d'attente</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section team" id="team">
+      <div class="container">
+        <div class="eyebrow reveal">07 · ÉQUIPE</div>
+        <h2 class="reveal">Construits par des étudiants marocains.</h2>
+        <div class="team-grid">
+          <article class="member reveal"><div class="avatar"></div><h3>Mohammed Amine Raguig</h3><div class="role">Founder & Tech Lead</div><div class="school">INPT</div><p class="note">Architecte de la stack IA offline complète</p></article>
+          <article class="member reveal"><div class="avatar"></div><h3>Riyad Ertil</h3><div class="role">UI/UX & Frontend Engineer</div><div class="school">INPT</div><p class="note">A conçu la première UI agricole sans lecture au Maroc</p></article>
+          <article class="member reveal"><div class="avatar"></div><h3>Adam Ait Oufkir</h3><div class="role">AI Engineer</div><div class="school">INPT</div><p class="note">A entraîné le premier modèle STT Darija agricole</p></article>
+          <article class="member reveal"><div class="avatar"></div><h3>Mohammed Khalil Assaddiki</h3><div class="role">Backend & DevOps Engineer</div><div class="school">INPT</div><p class="note">A déployé le backend monolith sous contraintes rurales</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section waitlist grain" id="waitlist">
+      <div class="container waitbox reveal">
+        <h2>Soyez parmi<br>les premiers.</h2>
+        <p>50 agriculteurs pilotes. Des vrais champs. Des vrais résultats. À partir de maintenant.</p>
+        <form class="wait-form" id="waitForm">
+          <input type="email" id="emailInput" placeholder="votre@email.com" required />
+          <button type="submit" class="join-text">Rejoindre la liste d'attente →</button>
+        </form>
+        <div class="wait-msg" id="waitMsg">Aucun spam. Aucun paiement. Accès anticipé uniquement.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-top">
+        <a href="#top" class="brand"><svg viewBox="0 0 24 24" fill="none"><path d="M18 4c-5 1-9 5-10 10-1 3 1 6 4 6 5-1 9-5 10-10 1-3-1-6-4-6Z" stroke="currentColor" stroke-width="1.7"/><path d="M7 16c3-1 5-3 7-6" stroke="currentColor" stroke-width="1.7"/></svg><span>AGRIDIA</span></a>
+        <nav class="foot-nav"><a href="#solution">Solution</a><a href="#impact">Impact</a><a href="#pricing">Tarifs</a><a href="#team">Équipe</a></nav>
+        <div class="made">Fait au Maroc</div>
+      </div>
+      <div class="foot-bottom">
+        <div>© 2026 Agridia. Tous droits réservés.</div>
+        <div class="socials">
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9v9M6 6h.01M10 18v-5a3 3 0 0 1 6 0v5" stroke="currentColor" stroke-width="1.8"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg></a>
+          <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="1.8"/></svg></a>
+        </div>
+      </div>
+      <div class="coords">34.0209° N, 6.8416° W</div>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById("nav");
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const line = document.createElement("div");
+    line.className = "timeline-line";
+    document.body.appendChild(line);
+
+    menuBtn?.addEventListener("click", () => mobileMenu.classList.toggle("open"));
+    mobileMenu?.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") mobileMenu.classList.remove("open");
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const children = entry.target.hasAttribute("data-stagger")
+          ? [...entry.target.querySelectorAll(".reveal-child")]
+          : [];
+        entry.target.classList.add("in");
+        children.forEach((c, i) => {
+          c.style.transitionDelay = `${i * 120}ms`;
+          c.classList.add("in");
+        });
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseFloat(el.dataset.value || "0");
+        const prefix = el.dataset.prefix || "";
+        const suffix = el.dataset.suffix || "";
+        const start = performance.now();
+        const duration = 2000;
+
+        function animate(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const value = target * eased;
+          const shown = target % 1 === 0 ? Math.round(value).toString() : value.toFixed(1);
+          el.textContent = `${prefix}${shown}${suffix}`;
+          if (t < 1) requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: 0.45 });
+
+    document.querySelectorAll(".counter").forEach((c) => countObserver.observe(c));
+
+    const waitForm = document.getElementById("waitForm");
+    const waitMsg = document.getElementById("waitMsg");
+    waitForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) return;
+      console.log("[Agridia Waitlist]", email);
+      waitMsg.textContent = "Inscription confirmée. Nous vous contacterons avant le lancement.";
+      waitForm.reset();
+    });
+
+    const mock = document.getElementById("heroMock");
+    function frame() {
+      const y = window.scrollY || 0;
+      if (nav) nav.classList.toggle("scrolled", y > 80);
+      if (mock) mock.style.transform = `translateY(${y * 0.3}px) rotate(2deg)`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if (isDesktop) {
+      const dot = document.querySelector(".cursor-dot");
+      const ring = document.querySelector(".cursor-ring");
+      document.body.classList.add("cursor-ready");
+
+      let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+      window.addEventListener("mousemove", (e) => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + "px"; dot.style.top = my + "px";
+      });
+
+      function cursorLoop() {
+        rx += (mx - rx) * 0.18;
+        ry += (my - ry) * 0.18;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(cursorLoop);
+      }
+      cursorLoop();
+
+      document.querySelectorAll("a, button, .feature, .screen").forEach((el) => {
+        el.addEventListener("mouseenter", () => document.body.classList.add("cursor-active"));
+        el.addEventListener("mouseleave", () => document.body.classList.remove("cursor-active"));
+      });
+    }
+  </script>
+</body>
+</html>
